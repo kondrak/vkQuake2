@@ -255,17 +255,29 @@ Sys_Quit(void)
 void
 Sys_Error(char* error, ...)
 {
+	static int inError = 0;
 	va_list argptr;
 	char string[1024];
 
-	CL_Shutdown();
-	Qcommon_Shutdown();
-
+	/* Format first: the format string and its arguments can live in
+	 * ref_vk.so, and the shutdown below unloads it. */
 	va_start(argptr, error);
 	vsnprintf(string, sizeof(string), error, argptr);
 	va_end(argptr);
 	fprintf(stderr, "Error: %s\n", string);
 	fflush(stderr);
+
+	/* An error during the shutdown below: the first one was shown. */
+	if (inError)
+		_exit(1);
+	inError = 1;
+
+	/* The game is started from the Deskbar, where stderr is never seen:
+	 * write the syslog and show the message, and only then shut down. */
+	r5_report_error(string, 1);
+
+	CL_Shutdown();
+	Qcommon_Shutdown();
 	r5_request_app_quit();
 	_exit(1);
 }
@@ -280,6 +292,7 @@ Sys_Warn(char* warning, ...)
 	vsnprintf(string, sizeof(string), warning, argptr);
 	va_end(argptr);
 	fprintf(stderr, "Warning: %s", string);
+	r5_report_error(string, 0);
 }
 
 char*

@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <syslog.h>
 
 struct R5SoundState {
 	BSoundPlayer*	player;
@@ -93,7 +94,9 @@ r5_snd_init(int speed, int channels, int samplebits, int samples,
 
 	gSound.player = new BSoundPlayer(&fmt, "vkQuake2", sound_play_callback,
 		NULL, &gSound);
-	if (gSound.player->InitCheck() != B_OK) {
+	status_t status = gSound.player->InitCheck();
+	if (status != B_OK) {
+		syslog(LOG_WARNING, "vkQuake2: sound off: %s", strerror(status));
 		delete gSound.player;
 		gSound.player = NULL;
 		free(gSound.buffer);
@@ -102,7 +105,9 @@ r5_snd_init(int speed, int channels, int samplebits, int samples,
 	}
 
 	gSound.player->SetHasData(true);
-	gSound.player->Start();
+	status = gSound.player->Start();
+	syslog(status == B_OK ? LOG_INFO : LOG_WARNING,
+		"vkQuake2: sound %d Hz %d ch: %s", speed, channels, strerror(status));
 	*out_buffer = gSound.buffer;
 	return 1;
 }

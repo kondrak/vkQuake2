@@ -24,6 +24,7 @@ r5_run_first_start_dialog(BString& outBasedir, BString& outCddir)
 	return false;
 }
 
+#include <Alert.h>
 #include <Application.h>
 #include <Clipboard.h>
 #include <Directory.h>
@@ -38,6 +39,7 @@ r5_run_first_start_dialog(BString& outBasedir, BString& outCddir)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <syslog.h>
 
 static const uint32 kMsgEngineDone = 'q2dn';
 static const uint32 kMsgDataReady = 'q2rd';
@@ -186,6 +188,27 @@ r5_request_app_quit(void)
 {
 	if (be_app != NULL)
 		be_app->PostMessage(B_QUIT_REQUESTED);
+}
+
+void
+r5_report_error(const char* text, int fatal)
+{
+	if (text == NULL)
+		text = "";
+	syslog(fatal ? LOG_ERR : LOG_WARNING, "vkQuake2: %s: %s",
+		fatal ? "error" : "warning", text);
+	if (!fatal || be_app == NULL)
+		return;
+
+	/* The game window may hold the mouse; give it back for the alert. */
+	r5_win_set_mouse_capture(0);
+
+	BString message("vkQuake2 has to stop because of this error:\n\n");
+	message << text;
+	BAlert* alert = new BAlert("vkQuake2", message.String(), "OK", NULL,
+		NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT);
+	alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
+	alert->Go();
 }
 
 int

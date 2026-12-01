@@ -2027,6 +2027,18 @@ VkResult QVk_BeginFrame()
 		ri.Con_Printf(PRINT_ALL, "QVk_BeginFrame(): received %s after vkAcquireNextImageKHR - restarting video!\n", QVk_GetError(result));
 		return result;
 	}
+	else if (result == VK_TIMEOUT || result == VK_NOT_READY)
+	{
+		// no image came back in time (the presentation engine is busy): nothing was acquired
+		// and no semaphore will be signaled, so skip this frame and try again on the next one
+		ri.Con_Printf(PRINT_DEVELOPER, "QVk_BeginFrame(): %s after vkAcquireNextImageKHR - skipping frame\n", QVk_GetError(result));
+		return result;
+	}
+	else if (result == VK_ERROR_DEVICE_LOST)
+	{
+		ri.Con_Printf(PRINT_ALL, "QVk_BeginFrame(): received %s after vkAcquireNextImageKHR - restarting Vulkan!\n", QVk_GetError(result));
+		return result;
+	}
 	else if (result != VK_SUCCESS)
 	{
 		Sys_Error("QVk_BeginFrame(): unexpected error after vkAcquireNextImageKHR: %s", QVk_GetError(result));
@@ -2132,6 +2144,10 @@ VkResult QVk_EndFrame(qboolean force)
 		)
 	{
 		ri.Con_Printf(PRINT_ALL, "QVk_EndFrame(): received %s after vkQueuePresentKHR - restarting video!\n", QVk_GetError(renderResult));
+	}
+	else if (renderResult == VK_ERROR_DEVICE_LOST)
+	{
+		ri.Con_Printf(PRINT_ALL, "QVk_EndFrame(): received %s after vkQueuePresentKHR - restarting Vulkan!\n", QVk_GetError(renderResult));
 	}
 	else if (renderResult != VK_SUCCESS)
 	{

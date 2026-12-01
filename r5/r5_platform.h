@@ -27,6 +27,10 @@ int r5_run_app(int argc, char** argv, r5_engine_main_fn engine_main);
 /* Requests BApplication to quit (called when engine exits). */
 void r5_request_app_quit(void);
 
+/* Writes an error (fatal != 0) or a warning to the syslog. A fatal error is
+ * also shown in a BAlert; the call returns when the person closes it. */
+void r5_report_error(const char* text, int fatal);
+
 /* Path helpers */
 int r5_get_exe_dir(char* out, size_t out_size);
 int r5_get_settings_dir(char* out, size_t out_size);
