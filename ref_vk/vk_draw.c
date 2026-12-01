@@ -181,6 +181,9 @@ void Draw_TileClear (int x, int y, int w, int h, char *pic)
 {
 	image_t	*image;
 
+	if (!vk_frameStarted)
+		return;
+
 	image = Draw_FindPic(pic);
 	if (!image)
 	{

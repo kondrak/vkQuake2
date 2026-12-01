@@ -36,6 +36,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #if defined(__linux__) || defined(__FreeBSD__)
 #include "../linux/vk_linux.h"
 #endif
+#ifdef __HAIKU__
+#include "../r5/vk_r5.h"
+#endif
 #ifdef __APPLE__
 #include "../macos/vk_macos.h"
 #endif
@@ -2024,6 +2027,18 @@ VkResult QVk_BeginFrame()
 		ri.Con_Printf(PRINT_ALL, "QVk_BeginFrame(): received %s after vkAcquireNextImageKHR - restarting video!\n", QVk_GetError(result));
 		return result;
 	}
+	else if (result == VK_TIMEOUT || result == VK_NOT_READY)
+	{
+		// no image came back in time (the presentation engine is busy): nothing was acquired
+		// and no semaphore will be signaled, so skip this frame and try again on the next one
+		ri.Con_Printf(PRINT_DEVELOPER, "QVk_BeginFrame(): %s after vkAcquireNextImageKHR - skipping frame\n", QVk_GetError(result));
+		return result;
+	}
+	else if (result == VK_ERROR_DEVICE_LOST)
+	{
+		ri.Con_Printf(PRINT_ALL, "QVk_BeginFrame(): received %s after vkAcquireNextImageKHR - restarting Vulkan!\n", QVk_GetError(result));
+		return result;
+	}
 	else if (result != VK_SUCCESS)
 	{
 		Sys_Error("QVk_BeginFrame(): unexpected error after vkAcquireNextImageKHR: %s", QVk_GetError(result));
@@ -2129,6 +2144,10 @@ VkResult QVk_EndFrame(qboolean force)
 		)
 	{
 		ri.Con_Printf(PRINT_ALL, "QVk_EndFrame(): received %s after vkQueuePresentKHR - restarting video!\n", QVk_GetError(renderResult));
+	}
+	else if (renderResult == VK_ERROR_DEVICE_LOST)
+	{
+		ri.Con_Printf(PRINT_ALL, "QVk_EndFrame(): received %s after vkQueuePresentKHR - restarting Vulkan!\n", QVk_GetError(renderResult));
 	}
 	else if (renderResult != VK_SUCCESS)
 	{

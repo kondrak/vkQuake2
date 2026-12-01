@@ -34,6 +34,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #  define VK_USE_PLATFORM_MACOS_MVK
 #endif
 
+#ifdef __HAIKU__
+#  ifndef VK_USE_PLATFORM_VIEW_RFIVE
+#    define VK_USE_PLATFORM_VIEW_RFIVE
+#  endif
+#  include <vulkan/vulkan_r5.h>
+#endif
+
 #include <stdio.h>
 
 #include <vulkan/vulkan.h>
