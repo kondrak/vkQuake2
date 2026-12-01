@@ -1436,6 +1436,9 @@ void Qcommon_Init (int argc, char **argv)
 	FS_InitFilesystem ();
 
 	Cbuf_AddText ("exec default.cfg\n");
+#ifdef __HAIKU__
+	Cbuf_AddText ("set vid_fullscreen 0\n");
+#endif
 	Cbuf_AddText ("exec config.cfg\n");
 
 	Cbuf_AddEarlyCommands (true);

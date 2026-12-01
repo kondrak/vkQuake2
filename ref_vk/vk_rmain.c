@@ -1050,7 +1050,11 @@ void R_Register( void )
 #else
 	vk_validation = ri.Cvar_Get("vk_validation", "0", 0);
 #endif
+#ifdef __HAIKU__
+	vk_mode = ri.Cvar_Get("vk_mode", "4", CVAR_ARCHIVE);
+#else
 	vk_mode = ri.Cvar_Get("vk_mode", "11", CVAR_ARCHIVE);
+#endif
 	vk_log = ri.Cvar_Get("vk_log", "0", 0);
 	vk_picmip = ri.Cvar_Get("vk_picmip", "0", 0);
 	vk_skymip = ri.Cvar_Get("vk_skymip", "0", 0);

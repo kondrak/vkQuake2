@@ -74,6 +74,23 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #endif
 #define CPUSTRING "x64"
 
+#elif defined __HAIKU__
+
+#ifdef NDEBUG
+#define BUILDSTRING "R5"
+#else
+#define BUILDSTRING "R5 DEBUG"
+#endif
+#if defined __x86_64__
+#define CPUSTRING "x64"
+#elif defined __aarch64__
+#define CPUSTRING "aarch64"
+#elif defined __riscv
+#define CPUSTRING "riscv64"
+#else
+#define CPUSTRING "x64"
+#endif
+
 #elif defined __sun__
 
 #define BUILDSTRING "Solaris"

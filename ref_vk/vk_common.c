@@ -36,6 +36,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #if defined(__linux__) || defined(__FreeBSD__)
 #include "../linux/vk_linux.h"
 #endif
+#ifdef __HAIKU__
+#include "../r5/vk_r5.h"
+#endif
 #ifdef __APPLE__
 #include "../macos/vk_macos.h"
 #endif
