@@ -1221,10 +1221,13 @@ void R_Shutdown (void)
 	ri.Cmd_RemoveCommand("imagelist");
 	ri.Cmd_RemoveCommand("screenshot");
 
-	vkDeviceWaitIdle(vk_device.logical);
+	if (vk_device.logical != VK_NULL_HANDLE)
+	{
+		vkDeviceWaitIdle(vk_device.logical);
 
-	Mod_FreeAll();
-	Vk_ShutdownImages();
+		Mod_FreeAll();
+		Vk_ShutdownImages();
+	}
 
 	// Shutdown Vulkan subsystem
 	QVk_Shutdown();
