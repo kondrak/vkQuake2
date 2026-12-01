@@ -158,3 +158,16 @@ Known Issues
 ===
 - some Intel GPUs may ignore texture filtering settings in video menu if anisotropic filtering is enabled - this is the result of anisotropic texture filtering being implementation-dependent
 - macOS using Vulkan SDK 1.2.162 or higher: the application may hang on some MacBooks if `vk_sampleshading` is enabled due to a potential bug in the Metal driver causing a deadlock during shader compilation
+
+Building on R5 Operating System
+===
+This fork includes a native R5 Operating System platform layer in `r5/` using `BWindow`/`BView` with `VK_RFIVE_view_surface`, Haiku keyboard/mouse input, `BSoundPlayer` audio, and automatic fallback to `ref_soft.so` if Vulkan cannot start.
+
+To build natively on R5 (requires Vulkan headers including `vulkan/vulkan_r5.h` and `libvulkan`):
+
+```sh
+make -f r5/Makefile -j$(nproc)
+```
+
+Outputs are placed in `build-r5/out/` (`vkQuake2`, `ref_vk.so`, `ref_soft.so`, and `baseq2/gamex64.so`).
+For R5 OS image packaging (cross-compilation, First-Start window, and `.hpkg` creation), see `distro/vkquake2/build-vkquake2.sh` in the R5OS repository.
