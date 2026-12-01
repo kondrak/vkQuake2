@@ -1747,7 +1747,11 @@ qboolean QVk_Init()
 	ri.Con_Printf(PRINT_ALL, "...created Vulkan surface\n");
 
 	// create Vulkan device - see if the user prefers any specific device if there's more than one GPU in the system
-	QVk_CreateDevice((int)vk_device_idx->value);
+	if (!QVk_CreateDevice((int)vk_device_idx->value))
+	{
+		ri.Con_Printf(PRINT_ALL, "QVk_Init(): Could not create Vulkan device\n");
+		return false;
+	}
 	QVk_DebugSetObjectName((uint64_t)vk_device.physical, VK_OBJECT_TYPE_PHYSICAL_DEVICE, va("Physical Device: %s", vk_config.vendor_name));
 
 	ri.Cvar_Set("vidmenu_aniso", vk_device.features.samplerAnisotropy ? "1" : "0");
